@@ -1,56 +1,109 @@
-# Face Recognition
+# Face Recognition App
 
-Face Recognition is a Python application that uses computer vision techniques to recognize faces in real-time using a webcam.
+A real-time face recognition application that captures video from a webcam,
+detects faces in each frame, matches them against a directory of known
+reference images, and overlays the recognized name and confidence score on
+the live feed.
 
-## Features
+## Architecture / Tech Stack
 
-- Real-time face recognition
-- Displays annotated frames with recognized faces
-- Calculates confidence levels for face matches
-- Supports adding known faces for recognition
+- **Language:** Python 3.9+
+- **Computer vision:** OpenCV (`opencv-python`)
+- **Face detection & encoding:** `face_recognition` (dlib under the hood)
+- **Numerical:** NumPy
+- **Packaging:** `pyproject.toml` with a `src/` layout
 
-## Requirements
+## Project Structure
 
-- Python 3.x
-- OpenCV
-- Numpy
-- face_recognition
+```
+.
+├── faces/                          # Reference images (one face per file, filename = label)
+├── src/
+│   └── face_recognition_app/
+│       ├── __init__.py
+│       ├── app.py                  # Entry point (main function)
+│       ├── config.py               # Environment-driven settings
+│       ├── helpers.py              # Confidence calculation utility
+│       └── recognizer.py           # FaceRecognition class
+├── main.py                         # Thin launcher for running without installation
+├── pyproject.toml
+├── requirements.txt
+├── .env.example
+├── .gitignore
+└── README.md
+```
 
-## Installation
+## Local Setup & Installation
 
 1. Clone the repository:
 
    ```bash
-   git clone https://github.com/your-username/face-recognition.git
+   git clone https://github.com/T0MYAMMM/learn-simple-face-recognition.git
+   cd learn-simple-face-recognition
+   ```
 
-2. Install the required dependencies:
+2. Create and activate a virtual environment:
 
    ```bash
-    pip install opencv-python numpy face-recognition
-  
+   python -m venv .venv
+   source .venv/bin/activate     # Linux / macOS
+   .venv\Scripts\activate        # Windows
+   ```
+
+3. Install dependencies:
+
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+   Or install the package itself (editable mode):
+
+   ```bash
+   pip install -e .
+   ```
+
+4. (Optional) Copy the environment template and adjust values:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+5. Add reference photos to the `faces/` directory. Each file should contain a
+   single clear face. The filename (without extension) is used as the label.
+
 ## Usage
 
-1. Place the face images of known individuals in the faces directory.
+Run the application directly:
 
-2. Run the script:
-   ```bash
-   python main.py
-  
-3. The application will open a window showing the webcam feed with face recognition annotations.
+```bash
+python main.py
+```
 
-4. Press 'q' to exit the application.
+Or, after installing the package, use the console script:
 
-Customization
-Adjust the face_match_threshold parameter in the face_confidence function to control the sensitivity of face matching.
+```bash
+face-recognition-app
+```
 
-Customize the display annotations by modifying the code in the run_recognition method.
+A window will open showing the webcam feed with bounding boxes, recognized
+names, and confidence percentages. Press `q` to exit.
 
-Contributing
-Contributions are welcome! If you have any ideas, suggestions, or improvements, please open an issue or submit a pull request.
+Configurable environment variables (see `.env.example`):
 
-License
-This project is licensed under the MIT License.
+| Variable               | Default | Description                                          |
+| ---------------------- | ------- | ---------------------------------------------------- |
+| `FACES_DIR`            | `faces` | Directory containing reference images                |
+| `CAMERA_INDEX`         | `0`     | Camera device index for `cv2.VideoCapture`           |
+| `FACE_MATCH_THRESHOLD` | `0.6`   | Maximum distance considered a match (0.0 - 1.0)      |
+| `FRAME_SCALE`          | `0.25`  | Frame downscale factor used before encoding          |
 
-Feel free to modify and customize it to fit your project's specific details and requirements.
+## Future Improvements
 
-  
+- Add an automated test suite with sample images and CI integration.
+- Support multiple reference images per person and average their encodings.
+- Persist face encodings to disk to avoid re-encoding on every startup.
+- Provide a CLI subcommand to enroll new faces interactively from the webcam.
+- Add GPU acceleration via `dlib` CUDA builds for higher frame rates.
+- Replace the OpenCV window with a web UI (FastAPI + WebRTC) for remote use.
+- Add logging and metrics instead of `print` statements.
+- Containerize the application with Docker for reproducible deployments.
